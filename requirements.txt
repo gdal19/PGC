@@ -7,3 +7,5 @@ sacrebleu
 sumy
 tqdm
 pandas
+nltk
+matplotlib

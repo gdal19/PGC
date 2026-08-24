@@ -11,7 +11,7 @@ def load_cnn_dataset() -> list[dict]:
     """
     print("Loading cnn_dailymail (3.0.0) dataset...")
     # Load the test split of cnn_dailymail
-    dataset = load_dataset("cnn_dailymail", "3.0.0", split="test")
+    dataset = load_dataset("abisee/cnn_dailymail", "3.0.0", split="test")
 
     # Select the first 100 samples as specified
     subset = dataset.select(range(100))

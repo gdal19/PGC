@@ -18,19 +18,19 @@ def run_pegasus(data: list[dict]) -> list[str]:
     model_name = "google/pegasus-xsum"
     print(f"Running {model_name} model...")
 
-    # Load tokenizer and model, forcing CPU device
+    # Load tokenizer and model, forcing GPU device
     tokenizer = AutoTokenizer.from_pretrained(model_name)
-    model = AutoModelForSeq2SeqLM.from_pretrained(model_name).to("cpu")
+    model = AutoModelForSeq2SeqLM.from_pretrained(model_name).to("cuda")
 
     summaries = []
     # Process one-by-one to avoid out-of-memory errors and handle individual texts
-    for item in tqdm.tqdm(data, desc=f"Running {model_name} on CPU"):
+    for item in tqdm.tqdm(data, desc=f"Running {model_name} on GPU"):
         text = item["source"]
 
         # Explicitly truncate input to Pegasus's maximum position embedding size (512)
         inputs = tokenizer(
             text, max_length=512, truncation=True, return_tensors="pt"
-        ).to("cpu")
+        ).to("cuda")
 
         # Generate summary with explicit length limits
         summary_ids = model.generate(

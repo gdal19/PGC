@@ -9,6 +9,13 @@ from sumy.parsers.plaintext import PlaintextParser
 from sumy.summarizers.lex_rank import LexRankSummarizer
 
 
+try:
+    from data.preprocessing import clean_whitespace_and_newlines
+except ImportError:
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from data.preprocessing import clean_whitespace_and_newlines
+
+
 def ensure_nltk_resources():
     """Dynamically downloads the NLTK 'punkt' resource if not present,
 
@@ -44,7 +51,8 @@ def run_lexrank(data: list[dict], sentences_count: int = 3) -> list[str]:
     summaries = []
 
     for item in tqdm.tqdm(data, desc="Running LexRank"):
-        text = item["source"]
+        # Apply minimal preprocessing (removing extra whitespaces and excessive newlines)
+        text = clean_whitespace_and_newlines(item["source"])
 
         # Parse text into documents and sentences
         parser = PlaintextParser.from_string(text, Tokenizer("english"))

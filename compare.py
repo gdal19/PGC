@@ -9,11 +9,8 @@ def load_and_compare() -> None:
 
     for each dataset, highlighting the best technique per metric.
     """
-    csv_path = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)),
-        "results",
-        "results.csv",
-    )
+    base_dir = "/content/drive/MyDrive/PGC II"
+    csv_path = os.path.join(base_dir, "results", "results.csv")
 
     if not os.path.exists(csv_path):
         print(f"Error: Results file not found at '{csv_path}'.")

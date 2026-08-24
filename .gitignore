@@ -1,0 +1,6 @@
+# AI context files
+GEMINI.md
+.gemini/
+
+# Experiment outputs
+results/

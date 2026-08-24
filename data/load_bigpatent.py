@@ -11,7 +11,7 @@ def load_bigpatent_dataset() -> list[dict]:
     """
     print("Loading big_patent (section a) dataset...")
     # Load the test split of big_patent for section 'a' (Human Necessities)
-    dataset = load_dataset("big_patent", "a", split="test")
+    dataset = load_dataset("NortheasternUniversity/big_patent", "a", split="test")
 
     # Select the first 100 samples as specified
     subset = dataset.select(range(100))
