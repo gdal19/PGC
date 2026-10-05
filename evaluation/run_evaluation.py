@@ -103,6 +103,7 @@ def run_evaluation() -> None:
 
     gpu_monitor = GPUMonitor()
     all_resource_metrics: list[dict[str, str | float]] = []
+    cnn_example_summaries: dict[str, dict[str, str]] = {}
 
     # 2. Iterate through each preprocessing method
     for prep_name, prep_fn in preprocessing_methods.items():
@@ -147,6 +148,10 @@ def run_evaluation() -> None:
 
                 # Generate predictions using the technique
                 predictions = runner_fn(dataset_samples)
+
+                # Capture the first sample summary for CNN/DailyMail across models for direct comparison
+                if dataset_name == "cnn" and predictions:
+                    cnn_example_summaries.setdefault(prep_name, {})[model_name] = predictions[0]
 
                 # Stop GPU monitor and record duration
                 avg_gpu_mb, peak_gpu_mb = gpu_monitor.stop()
@@ -194,6 +199,36 @@ def run_evaluation() -> None:
     resource_csv_path = os.path.join(RESULTS_DIR, "resource_usage.csv")
     resource_df.to_csv(resource_csv_path, index=False)
     print(f"\nResource tracking completed. Metrics saved to: {resource_csv_path}")
+
+    # 4. Save an example summary from each model and preprocessing method for CNN/DailyMail
+    if "cnn" in raw_datasets and raw_datasets["cnn"] and cnn_example_summaries:
+        example_file_path = os.path.join(RESULTS_DIR, "example_summaries.txt")
+        first_cnn_sample = raw_datasets["cnn"][0]
+
+        with open(example_file_path, "w", encoding="utf-8") as f:
+            f.write("=" * 80 + "\n")
+            f.write("CNN/DAILYMAIL DATASET - EXAMPLE SUMMARIES BY MODEL AND PREPROCESSING\n")
+            f.write("=" * 80 + "\n\n")
+
+            # Write the shared source text and ground-truth reference for comparison
+            f.write("--- ORIGINAL SOURCE ARTICLE (SAMPLE 1) ---\n")
+            f.write(first_cnn_sample["source"].strip() + "\n\n")
+
+            f.write("--- REFERENCE SUMMARY (GROUND TRUTH) ---\n")
+            f.write(first_cnn_sample["reference"].strip() + "\n\n")
+
+            # Write generated summaries grouped by preprocessing technique and model
+            for prep_key, model_summaries in cnn_example_summaries.items():
+                f.write("=" * 80 + "\n")
+                f.write(f"PREPROCESSING TECHNIQUE: {prep_key.upper()}\n")
+                f.write("=" * 80 + "\n\n")
+
+                for model_key, summary_text in model_summaries.items():
+                    f.write(f"MODEL: {model_key}\n")
+                    f.write("-" * 40 + "\n")
+                    f.write(f"{summary_text.strip()}\n\n")
+
+        print(f"Example summaries successfully saved to: {example_file_path}")
 
 
 if __name__ == "__main__":
